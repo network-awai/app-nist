@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaTypeDefinition } from './KotobaTypeDefinition.js';
+import type { MigrationStep } from './MigrationStep.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,52 @@ import type {
 
 export namespace SeedDataset {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'datasetId'
     | 'datasetName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isActivated'
+    | 'ontologyVerificationState'
     | 'recordCount'
+    | 'repositoryAnchorId'
+    | 'sourceFormat'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly populatedTypes: KotobaTypeDefinition.ObjectSet;
+    readonly migrationSteps: MigrationStep.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DatasetId'
+     */
+    readonly datasetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +90,39 @@ export namespace SeedDataset {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsActivated'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isActivated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RecordCount'
      */
     readonly recordCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFormat'
+     */
+    readonly sourceFormat: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface SeedDataset extends $ObjectTypeDefinition {
     strictProps: SeedDataset.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SeedDataset';
-    description: 'A seed dataset used to populate the Kotoba ontology or test environments.';
+    description: 'A seed dataset used to bootstrap the ontology with initial control objectives, type definitions, and migration steps.';
     displayName: 'Seed Dataset';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface SeedDataset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      populatedTypes: $ObjectMetadata.Link<KotobaTypeDefinition, true>;
+      migrationSteps: $ObjectMetadata.Link<MigrationStep, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +189,27 @@ export interface SeedDataset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DatasetId'
+       */
+      datasetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +237,39 @@ export interface SeedDataset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsActivated'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActivated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RecordCount'
        */
       recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFormat'
+       */
+      sourceFormat: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

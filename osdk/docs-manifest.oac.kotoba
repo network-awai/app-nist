@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-nist
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.nistcsfaiueosgovernance.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-nist")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6610)
+    (:md/sha256 "67eb8c1cb4fd1713048db17db392100d361740eb6e30bbffdc63d0abf15781f2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/nist-csf-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2448)
+    (:md/sha256 "e91b441fd0eba973d89707e48906838a5c10ab42d7f625eb64663738cf82899b"))
+
+)

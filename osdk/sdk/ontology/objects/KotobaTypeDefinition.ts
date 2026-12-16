@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AiueosArtifact } from './AiueosArtifact.js';
 import type { MigrationStep } from './MigrationStep.js';
-import type { SeedDataset } from './SeedDataset.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +17,33 @@ import type {
 
 export namespace KotobaTypeDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fieldCount'
     | 'governanceStatus'
-    | 'hasParityTest'
-    | 'sourceFile'
+    | 'invariantCount'
+    | 'isActive'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'schemaVersion'
     | 'typeName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly populatingDataset: $SingleLinkAccessor<SeedDataset>;
-    readonly referencingStep: $SingleLinkAccessor<MigrationStep>;
-    readonly validatedArtifacts: AiueosArtifact.ObjectSet;
+    readonly migrationSteps: MigrationStep.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,27 +71,45 @@ export namespace KotobaTypeDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'FieldCount'
-     */
-    readonly fieldCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasParityTest'
+     *   display name: 'InvariantCount'
      */
-    readonly hasParityTest: $PropType['boolean'] | undefined;
+    readonly invariantCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'IsActive'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastModifiedAt'
+     */
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemaVersion'
+     */
+    readonly schemaVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,8 +158,8 @@ export interface KotobaTypeDefinition extends $ObjectTypeDefinition {
     strictProps: KotobaTypeDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaTypeDefinition';
-    description: 'A Kotoba S-form type definition used for structured data validation in the application.';
-    displayName: 'Kotoba S-Form Type';
+    description: 'A Kotoba S-form type definition used to enforce domain invariants and shape validation across the ontology.';
+    displayName: 'Kotoba Type Definition';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -143,20 +167,24 @@ export interface KotobaTypeDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      populatingDataset: $ObjectMetadata.Link<SeedDataset, false>;
-      referencingStep: $ObjectMetadata.Link<MigrationStep, false>;
-      validatedArtifacts: $ObjectMetadata.Link<AiueosArtifact, true>;
+      migrationSteps: $ObjectMetadata.Link<MigrationStep, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +212,45 @@ export interface KotobaTypeDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FieldCount'
-       */
-      fieldCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasParityTest'
+       *   display name: 'InvariantCount'
        */
-      hasParityTest: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invariantCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'IsActive'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastModifiedAt'
+       */
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemaVersion'
+       */
+      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

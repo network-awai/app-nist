@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,96 +34,147 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-nist under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objControlObjective = defineObject({
-  apiName: "ControlObjective",
-  displayName: "CSF Control Objective",
-  pluralDisplayName: "CSF Control Objectives",
-  description: "A single NIST CSF control objective (e.g. ID.AM-1) tracked for compliance status.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    csfId: str(),
-    functionName: str(),
-    implementationStatus: str(),
-    lastAssessedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objAiueosArtifact = defineObject({
   apiName: "AiueosArtifact",
   displayName: "AIUEOS Artifact",
   pluralDisplayName: "AIUEOS Artifacts",
-  description: "A governance artifact produced by the AIUEOS pipeline, such as a CSF definition or WASM publication.",
+  description: "A compiled or published AIUEOS artifact (WASM, EDN, or CLJK) tracked through its full lifecycle from publication to provenance binding.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactPath: str(),
+    artifactId: str(),
     artifactFormat: str(),
+    publicationTimestamp: ts(),
     isPublished: bool(),
-    publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceHash: str(),
+    buildVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objControlObjective = defineObject({
+  apiName: "ControlObjective",
+  displayName: "Control Objective",
+  pluralDisplayName: "Control Objectives",
+  description: "A NIST CSF control objective (e.g., ID.AM-1, PR.DS-2) with assessment status, risk rating, and linkage to governing artifacts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    objectiveId: str(),
+    objectiveName: str(),
+    riskRating: dbl(),
+    assessmentStatus: str(),
+    lastAssessedAt: ts(),
+    isCompliant: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -128,45 +182,26 @@ export const objAiueosArtifact = defineObject({
 
 export const objKotobaTypeDefinition = defineObject({
   apiName: "KotobaTypeDefinition",
-  displayName: "Kotoba S-Form Type",
-  pluralDisplayName: "Kotoba S-Form Types",
-  description: "A Kotoba S-form type definition used for structured data validation in the application.",
+  displayName: "Kotoba Type Definition",
+  pluralDisplayName: "Kotoba Type Definitions",
+  description: "A Kotoba S-form type definition used to enforce domain invariants and shape validation across the ontology.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     typeName: str(),
-    sourceFile: str(),
-    fieldCount: int(),
-    hasParityTest: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objProvenanceRecord = defineObject({
-  apiName: "ProvenanceRecord",
-  displayName: "Provenance Record",
-  pluralDisplayName: "Provenance Records",
-  description: "A provenance entry tracking the origin and transformation history of an artifact.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sourceCommit: str(),
-    transformStep: str(),
-    capturedAt: ts(),
-    confidenceScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemaVersion: str(),
+    invariantCount: int(),
+    isActive: bool(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,20 +211,51 @@ export const objMigrationStep = defineObject({
   apiName: "MigrationStep",
   displayName: "Migration Step",
   pluralDisplayName: "Migration Steps",
-  description: "A single step in the data or schema migration pipeline defined in migration.edn.",
+  description: "A single step in the ontology migration pipeline, tracking execution state, ordering, and rollback eligibility.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    stepId: str(),
     stepOrder: int(),
-    stepDescription: str(),
-    isReversible: bool(),
+    isExecuted: bool(),
     executedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    rollbackEligible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProvenanceRecord = defineObject({
+  apiName: "ProvenanceRecord",
+  displayName: "Provenance Record",
+  pluralDisplayName: "Provenance Records",
+  description: "An immutable provenance record binding an AIUEOS artifact to its source, build environment, and publication authority.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    recordId: str(),
+    sourceRepository: str(),
+    buildCommitHash: str(),
+    registeredAt: ts(),
+    integrityDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,50 +265,32 @@ export const objSeedDataset = defineObject({
   apiName: "SeedDataset",
   displayName: "Seed Dataset",
   pluralDisplayName: "Seed Datasets",
-  description: "A seed dataset used to populate the Kotoba ontology or test environments.",
+  description: "A seed dataset used to bootstrap the ontology with initial control objectives, type definitions, and migration steps.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    datasetId: str(),
     datasetName: str(),
     recordCount: int(),
-    generatedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActivated: bool(),
+    activatedAt: ts(),
+    sourceFormat: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkArtifactCoversControl = defineLink({
-  apiName: "artifactCoversControl",
-  one: {
-    object: objAiueosArtifact,
-    metadata: {
-      apiName: "coveredControls",
-      displayName: "coveredControls",
-      pluralDisplayName: "coveredControls",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objControlObjective,
-    metadata: {
-      apiName: "coveringArtifacts",
-      displayName: "coveringArtifacts",
-      pluralDisplayName: "coveringArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkArtifactHasProvenance = defineLink({
-  apiName: "artifactHasProvenance",
+export const linkArtifactProvenance = defineLink({
+  apiName: "artifactProvenance",
   one: {
     object: objAiueosArtifact,
     metadata: {
@@ -255,114 +303,164 @@ export const linkArtifactHasProvenance = defineLink({
   toMany: {
     object: objProvenanceRecord,
     metadata: {
-      apiName: "sourceArtifact",
-      displayName: "sourceArtifact",
-      pluralDisplayName: "sourceArtifact",
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTypeDefinitionValidatesArtifact = defineLink({
-  apiName: "typeDefinitionValidatesArtifact",
+export const linkObjectiveArtifact = defineLink({
+  apiName: "objectiveArtifact",
   one: {
-    object: objKotobaTypeDefinition,
+    object: objControlObjective,
     metadata: {
-      apiName: "validatedArtifacts",
-      displayName: "validatedArtifacts",
-      pluralDisplayName: "validatedArtifacts",
+      apiName: "artifacts",
+      displayName: "artifacts",
+      pluralDisplayName: "artifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAiueosArtifact,
     metadata: {
-      apiName: "validatingType",
-      displayName: "validatingType",
-      pluralDisplayName: "validatingType",
+      apiName: "objective",
+      displayName: "objective",
+      pluralDisplayName: "objective",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationStepReferencesType = defineLink({
-  apiName: "migrationStepReferencesType",
+export const linkTypeDefinitionMigration = defineLink({
+  apiName: "typeDefinitionMigration",
   one: {
-    object: objMigrationStep,
+    object: objKotobaTypeDefinition,
     metadata: {
-      apiName: "referencedTypes",
-      displayName: "referencedTypes",
-      pluralDisplayName: "referencedTypes",
+      apiName: "migrationSteps",
+      displayName: "migrationSteps",
+      pluralDisplayName: "migrationSteps",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKotobaTypeDefinition,
+    object: objMigrationStep,
     metadata: {
-      apiName: "referencingStep",
-      displayName: "referencingStep",
-      pluralDisplayName: "referencingStep",
+      apiName: "typeDefinition",
+      displayName: "typeDefinition",
+      pluralDisplayName: "typeDefinition",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSeedDatasetPopulatesType = defineLink({
-  apiName: "seedDatasetPopulatesType",
+export const linkSeedDatasetMigration = defineLink({
+  apiName: "seedDatasetMigration",
   one: {
     object: objSeedDataset,
     metadata: {
-      apiName: "populatedTypes",
-      displayName: "populatedTypes",
-      pluralDisplayName: "populatedTypes",
+      apiName: "migrationSteps",
+      displayName: "migrationSteps",
+      pluralDisplayName: "migrationSteps",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKotobaTypeDefinition,
+    object: objMigrationStep,
     metadata: {
-      apiName: "populatingDataset",
-      displayName: "populatingDataset",
-      pluralDisplayName: "populatingDataset",
+      apiName: "seedDataset",
+      displayName: "seedDataset",
+      pluralDisplayName: "seedDataset",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionAssessControlObjective = defineCreateObjectAction({
-  objectType: objControlObjective,
-  apiName: "assess-control-objective",
-  displayName: "Assess Control Objective",
-  description: "Update the implementation status and last assessment timestamp for a CSF control objective.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    csfId: reqStr(),
-    functionName: reqStr(),
-    implementationStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkProvenanceObjective = defineLink({
+  apiName: "provenanceObjective",
+  one: {
+    object: objProvenanceRecord,
+    metadata: {
+      apiName: "objectives",
+      displayName: "objectives",
+      pluralDisplayName: "objectives",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objControlObjective,
+    metadata: {
+      apiName: "provenanceRecord",
+      displayName: "provenanceRecord",
+      pluralDisplayName: "provenanceRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "nistCsfAiueosGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "nistCsfAiueosGovernanceGovernedRecords",
+      displayName: "nistCsfAiueosGovernanceGovernedRecords",
+      pluralDisplayName: "nistCsfAiueosGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAiueosArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "nistCsfAiueosGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "nistCsfAiueosGovernanceDomainItems",
+      displayName: "nistCsfAiueosGovernanceDomainItems",
+      pluralDisplayName: "nistCsfAiueosGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAiueosArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPublishAiueosArtifact = defineCreateObjectAction({
   objectType: objAiueosArtifact,
   apiName: "publish-aiueos-artifact",
   displayName: "Publish AIUEOS Artifact",
-  description: "Mark an AIUEOS artifact as published and record the publication timestamp.",
+  description: "Publishes a compiled AIUEOS artifact, setting isPublished to true and recording the publicationTimestamp. Requires a valid sourceHash and buildVersion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactPath: reqStr(),
+    artifactId: reqStr(),
     artifactFormat: reqStr(),
-    isPublished: reqBool(),
+    publicationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,13 +473,32 @@ export const actionRegisterProvenanceRecord = defineCreateObjectAction({
   objectType: objProvenanceRecord,
   apiName: "register-provenance-record",
   displayName: "Register Provenance Record",
-  description: "Create a new provenance record linking an artifact to its transformation history.",
+  description: "Registers an immutable provenance record binding an artifact to its source repository, build commit, and egress posture. Computes the integrityDigest upon registration.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceCommit: reqStr(),
-    transformStep: reqStr(),
-    capturedAt: reqTs(),
+    recordId: reqStr(),
+    sourceRepository: reqStr(),
+    buildCommitHash: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAssessControlObjective = defineCreateObjectAction({
+  objectType: objControlObjective,
+  apiName: "assess-control-objective",
+  displayName: "Assess Control Objective",
+  description: "Executes an assessment against a NIST CSF control objective, updating riskRating, assessmentStatus, and lastAssessedAt. Transitions status from not-assessed to in-progress or compl",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    objectiveId: reqStr(),
+    objectiveName: reqStr(),
+    riskRating: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,13 +511,13 @@ export const actionExecuteMigrationStep = defineCreateObjectAction({
   objectType: objMigrationStep,
   apiName: "execute-migration-step",
   displayName: "Execute Migration Step",
-  description: "Record the execution timestamp for a migration step and update its status.",
+  description: "Executes a single migration step in the ontology migration pipeline. Validates executionMode, enforces stepOrder sequencing, and records executedAt upon completion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    stepId: reqStr(),
     stepOrder: reqInt(),
-    stepDescription: reqStr(),
-    isReversible: reqBool(),
+    isExecuted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +530,13 @@ export const actionActivateSeedDataset = defineCreateObjectAction({
   objectType: objSeedDataset,
   apiName: "activate-seed-dataset",
   displayName: "Activate Seed Dataset",
-  description: "Toggle the active state of a seed dataset for use in ontology population.",
+  description: "Activates a seed dataset into the ontology, setting isActivated to true and recording activatedAt. Triggers creation of associated migration steps.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    datasetId: reqStr(),
     datasetName: reqStr(),
     recordCount: reqInt(),
-    generatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

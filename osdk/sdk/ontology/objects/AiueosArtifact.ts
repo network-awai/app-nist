@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ControlObjective } from './ControlObjective.js';
 import type { ProvenanceRecord } from './ProvenanceRecord.js';
-import type { KotobaTypeDefinition } from './KotobaTypeDefinition.js';
+import type { ControlObjective } from './ControlObjective.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,21 +21,27 @@ import type {
 export namespace AiueosArtifact {
   export type PropertyKeys =
     | 'artifactFormat'
-    | 'artifactPath'
+    | 'artifactId'
+    | 'buildVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
-    | 'publishedAt'
+    | 'ontologyVerificationState'
+    | 'publicationTimestamp'
+    | 'repositoryAnchorId'
+    | 'sourceHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredControls: ControlObjective.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly objective: $SingleLinkAccessor<ControlObjective>;
     readonly provenanceRecords: ProvenanceRecord.ObjectSet;
-    readonly validatingType: $SingleLinkAccessor<KotobaTypeDefinition>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -47,9 +54,21 @@ export namespace AiueosArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactPath'
+     *   display name: 'ArtifactId'
      */
-    readonly artifactPath: $PropType['string'] | undefined;
+    readonly artifactId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildVersion'
+     */
+    readonly buildVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +108,27 @@ export namespace AiueosArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicationTimestamp'
+     */
+    readonly publicationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceHash'
+     */
+    readonly sourceHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +171,7 @@ export interface AiueosArtifact extends $ObjectTypeDefinition {
     strictProps: AiueosArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AiueosArtifact';
-    description: 'A governance artifact produced by the AIUEOS pipeline, such as a CSF definition or WASM publication.';
+    description: 'A compiled or published AIUEOS artifact (WASM, EDN, or CLJK) tracked through its full lifecycle from publication to provenance binding.';
     displayName: 'AIUEOS Artifact';
     icon: {
       type: 'blueprint';
@@ -143,15 +180,16 @@ export interface AiueosArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredControls: $ObjectMetadata.Link<ControlObjective, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      objective: $ObjectMetadata.Link<ControlObjective, false>;
       provenanceRecords: $ObjectMetadata.Link<ProvenanceRecord, true>;
-      validatingType: $ObjectMetadata.Link<KotobaTypeDefinition, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -166,9 +204,21 @@ export interface AiueosArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactPath'
+       *   display name: 'ArtifactId'
        */
-      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildVersion'
+       */
+      buildVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,9 +258,27 @@ export interface AiueosArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicationTimestamp'
+       */
+      publicationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceHash'
+       */
+      sourceHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
