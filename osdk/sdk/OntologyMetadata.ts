@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/nist-csf-aiueos-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/nist-csf-aiueos-governance-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.network-awai-app-nist-v1';
 /**

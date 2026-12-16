@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AiueosArtifact } from './AiueosArtifact.js';
+import type { ProvenanceRecord } from './ProvenanceRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +18,47 @@ import type {
 
 export namespace ControlObjective {
   export type PropertyKeys =
+    | 'assessmentStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'csfId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'functionName'
     | 'governanceStatus'
-    | 'implementationStatus'
+    | 'isCompliant'
     | 'lastAssessedAt'
+    | 'objectiveId'
+    | 'objectiveName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'riskRating'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveringArtifacts: $SingleLinkAccessor<AiueosArtifact>;
+    readonly artifacts: AiueosArtifact.ObjectSet;
+    readonly provenanceRecord: $SingleLinkAccessor<ProvenanceRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'AssessmentStatus'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly assessmentStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CsfId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly csfId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +80,51 @@ export namespace ControlObjective {
     /**
      *   property status: active
      *
-     *   display name: 'FunctionName'
-     */
-    readonly functionName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ImplementationStatus'
+     *   display name: 'IsCompliant'
      */
-    readonly implementationStatus: $PropType['string'] | undefined;
+    readonly isCompliant: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LastAssessedAt'
      */
     readonly lastAssessedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObjectiveId'
+     */
+    readonly objectiveId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObjectiveName'
+     */
+    readonly objectiveName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RiskRating'
+     */
+    readonly riskRating: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +167,8 @@ export interface ControlObjective extends $ObjectTypeDefinition {
     strictProps: ControlObjective.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ControlObjective';
-    description: 'A single NIST CSF control objective (e.g. ID.AM-1) tracked for compliance status.';
-    displayName: 'CSF Control Objective';
+    description: 'A NIST CSF control objective (e.g., ID.AM-1, PR.DS-2) with assessment status, risk rating, and linkage to governing artifacts.';
+    displayName: 'Control Objective';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +176,14 @@ export interface ControlObjective extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveringArtifacts: $ObjectMetadata.Link<AiueosArtifact, false>;
+      artifacts: $ObjectMetadata.Link<AiueosArtifact, true>;
+      provenanceRecord: $ObjectMetadata.Link<ProvenanceRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +192,21 @@ export interface ControlObjective extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'AssessmentStatus'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      assessmentStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CsfId'
+       *   display name: 'CanonicalTargetId'
        */
-      csfId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +228,51 @@ export interface ControlObjective extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FunctionName'
-       */
-      functionName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ImplementationStatus'
+       *   display name: 'IsCompliant'
        */
-      implementationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      isCompliant: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LastAssessedAt'
        */
       lastAssessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObjectiveId'
+       */
+      objectiveId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObjectiveName'
+       */
+      objectiveName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RiskRating'
+       */
+      riskRating: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

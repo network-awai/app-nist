@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateSeedDataset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    datasetId: {
+      displayName: 'DatasetId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     datasetName: {
       displayName: 'DatasetName';
@@ -41,29 +59,41 @@ export namespace activateSeedDataset {
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isActivated: {
+      displayName: 'IsActivated';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     recordCount: {
       displayName: 'RecordCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceFormat: {
+      displayName: 'SourceFormat';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +110,16 @@ export namespace activateSeedDataset {
   };
 
   /**
-   * Toggle the active state of a seed dataset for use in ontology population.
+   * Activates a seed dataset into the ontology, setting isActivated to true and recording activatedAt. Triggers creation of associated migration steps.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly datasetId: ActionParam.PrimitiveType<'string'>;
 
     readonly datasetName: ActionParam.PrimitiveType<'string'>;
 
@@ -93,13 +129,17 @@ export namespace activateSeedDataset {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActivated?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceFormat?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace activateSeedDataset {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Toggle the active state of a seed dataset for use in ontology population.
+     * Activates a seed dataset into the ontology, setting isActivated to true and recording activatedAt. Triggers creation of associated migration steps.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateSeedDataset.Params,
@@ -124,28 +164,33 @@ export namespace activateSeedDataset {
 }
 
 /**
- * Toggle the active state of a seed dataset for use in ontology population.
+ * Activates a seed dataset into the ontology, setting isActivated to true and recording activatedAt. Triggers creation of associated migration steps.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} datasetId
  * @param {ActionParam.PrimitiveType<"string">} datasetName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} generatedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActivated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} recordCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceFormat]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateSeedDataset extends ActionDefinition<activateSeedDataset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateSeedDataset';
-    description: 'Toggle the active state of a seed dataset for use in ontology population.';
+    description: 'Activates a seed dataset into the ontology, setting isActivated to true and recording activatedAt. Triggers creation of associated migration steps.';
     displayName: 'Activate Seed Dataset';
     modifiedEntities: {
       SeedDataset: {

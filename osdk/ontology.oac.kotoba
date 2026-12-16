@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.nistcsfaiueos.ontology
+(ontology network.awai.nistcsfaiueosgovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-nist")
-  (:iri-base "https://itonami.cloud/ns/nist-csf-aiueos#")
+  (:iri-base "https://itonami.cloud/ns/nist-csf-aiueos-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :nist-csf-aiueos/ControlObjective
+  (class :nist-csf-aiueos-governance/AiueosArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:nist-csf-aiueos/DomainGovernedArtifact])
-    (:primary-key :nist-csf-aiueos/entityId)
-    (:required [:nist-csf-aiueos/entityId :nist-csf-aiueos/csfId :nist-csf-aiueos/functionName :nist-csf-aiueos/implementationStatus :nist-csf-aiueos/lastAssessedAt])
-    (:invariant "csfId must match the pattern [A-Z]'.[A-Z]{2}-[0-9]+ and implementationStatus must be one of planned, in-progress, complete.")
-    (:meaning "S-form representation of a NIST CSF control objective with typed implementation status."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nist-csf-aiueos-governance/entityId)
+    (:required [:nist-csf-aiueos-governance/entityId :nist-csf-aiueos-governance/artifactId :nist-csf-aiueos-governance/artifactFormat :nist-csf-aiueos-governance/publicationTimestamp :nist-csf-aiueos-governance/isPublished :nist-csf-aiueos-governance/sourceHash :nist-csf-aiueos-governance/buildVersion])
+    (:invariant "An AiueosArtifact must have a non-empty sourceHash and buildVersion before isPublished can be set to true.")
+    (:meaning "governed-artifact"))
 
-  (class :nist-csf-aiueos/AiueosArtifact
+  (class :nist-csf-aiueos-governance/ControlObjective
     (:extends [:kotoba/Resource])
-    (:implements [:nist-csf-aiueos/DomainGovernedArtifact])
-    (:primary-key :nist-csf-aiueos/entityId)
-    (:required [:nist-csf-aiueos/entityId :nist-csf-aiueos/artifactPath :nist-csf-aiueos/artifactFormat :nist-csf-aiueos/isPublished :nist-csf-aiueos/publishedAt])
-    (:invariant "If isPublished is true then publishedAt must be non-null; if isPublished is false then publishedAt must be null.")
-    (:meaning "S-form for AIUEOS governance artifacts tracking publication lifecycle."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nist-csf-aiueos-governance/entityId)
+    (:required [:nist-csf-aiueos-governance/entityId :nist-csf-aiueos-governance/objectiveId :nist-csf-aiueos-governance/objectiveName :nist-csf-aiueos-governance/riskRating :nist-csf-aiueos-governance/assessmentStatus :nist-csf-aiueos-governance/lastAssessedAt :nist-csf-aiueos-governance/isCompliant])
+    (:invariant "riskRating must be in the range [0.0, 10.0] and assessmentStatus must transition monotonically from not-assessed to in-progress to complete.")
+    (:meaning "assessment-target"))
 
-  (class :nist-csf-aiueos/KotobaTypeDefinition
+  (class :nist-csf-aiueos-governance/KotobaTypeDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:nist-csf-aiueos/DomainGovernedArtifact])
-    (:primary-key :nist-csf-aiueos/entityId)
-    (:required [:nist-csf-aiueos/entityId :nist-csf-aiueos/typeName :nist-csf-aiueos/sourceFile :nist-csf-aiueos/fieldCount :nist-csf-aiueos/hasParityTest])
-    (:invariant "fieldCount must be greater than or equal to zero and hasParityTest must be consistent with the existence of a parity test file.")
-    (:meaning "S-form for Kotoba S-form type definitions used in schema validation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nist-csf-aiueos-governance/entityId)
+    (:required [:nist-csf-aiueos-governance/entityId :nist-csf-aiueos-governance/typeName :nist-csf-aiueos-governance/schemaVersion :nist-csf-aiueos-governance/invariantCount :nist-csf-aiueos-governance/isActive :nist-csf-aiueos-governance/lastModifiedAt])
+    (:invariant "invariantCount must be greater than zero and validationDigest must match the SHA-256 of the type's invariant set.")
+    (:meaning "invariant-enforcer"))
 
-  (class :nist-csf-aiueos/ProvenanceRecord
+  (class :nist-csf-aiueos-governance/MigrationStep
     (:extends [:kotoba/Resource])
-    (:implements [:nist-csf-aiueos/DomainGovernedArtifact])
-    (:primary-key :nist-csf-aiueos/entityId)
-    (:required [:nist-csf-aiueos/entityId :nist-csf-aiueos/sourceCommit :nist-csf-aiueos/transformStep :nist-csf-aiueos/capturedAt :nist-csf-aiueos/confidenceScore])
-    (:invariant "confidenceScore must be in the range [0.0, 1.0] and sourceCommit must be a valid 40-character hex string.")
-    (:meaning "S-form for provenance tracking of artifact transformation chains."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nist-csf-aiueos-governance/entityId)
+    (:required [:nist-csf-aiueos-governance/entityId :nist-csf-aiueos-governance/stepId :nist-csf-aiueos-governance/stepOrder :nist-csf-aiueos-governance/isExecuted :nist-csf-aiueos-governance/executedAt :nist-csf-aiueos-governance/rollbackEligible])
+    (:invariant "stepOrder must be unique and strictly increasing across all MigrationStep instances; executedAt must be null when isExecuted is false.")
+    (:meaning "lifecycle-tracker"))
 
-  (class :nist-csf-aiueos/MigrationStep
+  (class :nist-csf-aiueos-governance/ProvenanceRecord
     (:extends [:kotoba/Resource])
-    (:implements [:nist-csf-aiueos/DomainGovernedArtifact])
-    (:primary-key :nist-csf-aiueos/entityId)
-    (:required [:nist-csf-aiueos/entityId :nist-csf-aiueos/stepOrder :nist-csf-aiueos/stepDescription :nist-csf-aiueos/isReversible :nist-csf-aiueos/executedAt])
-    (:invariant "stepOrder must be unique across all MigrationStep instances and must be a positive integer.")
-    (:meaning "S-form for ordered migration steps in the data pipeline."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nist-csf-aiueos-governance/entityId)
+    (:required [:nist-csf-aiueos-governance/entityId :nist-csf-aiueos-governance/recordId :nist-csf-aiueos-governance/sourceRepository :nist-csf-aiueos-governance/buildCommitHash :nist-csf-aiueos-governance/registeredAt :nist-csf-aiueos-governance/integrityDigest])
+    (:invariant "integrityDigest must be computed over the full chain of sourceRepository, buildCommitHash, and egressPermitted; once registered, the record")
+    (:meaning "integrity-anchor"))
 
-  (class :nist-csf-aiueos/SeedDataset
+  (class :nist-csf-aiueos-governance/SeedDataset
     (:extends [:kotoba/Resource])
-    (:implements [:nist-csf-aiueos/DomainGovernedArtifact])
-    (:primary-key :nist-csf-aiueos/entityId)
-    (:required [:nist-csf-aiueos/entityId :nist-csf-aiueos/datasetName :nist-csf-aiueos/recordCount :nist-csf-aiueos/generatedAt :nist-csf-aiueos/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A seed dataset used to populate the Kotoba ontology or test environments."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :nist-csf-aiueos-governance/entityId)
+    (:required [:nist-csf-aiueos-governance/entityId :nist-csf-aiueos-governance/datasetId :nist-csf-aiueos-governance/datasetName :nist-csf-aiueos-governance/recordCount :nist-csf-aiueos-governance/isActivated :nist-csf-aiueos-governance/activatedAt :nist-csf-aiueos-governance/sourceFormat])
+    (:invariant "recordCount must be greater than zero and sourceFormat must be one of edn, json, or csv; isActivated cannot be true without a corresponding")
+    (:meaning "bootstrap-source"))
 
-  (relation :nist-csf-aiueos/artifactCoversControl
-    (:from :nist-csf-aiueos/AiueosArtifact)
-    (:to :nist-csf-aiueos/ControlObjective)
-    (:foreign-key :nist-csf-aiueos/entityId))
+  (relation :nist-csf-aiueos-governance/artifactProvenance
+    (:from :nist-csf-aiueos-governance/AiueosArtifact)
+    (:to :nist-csf-aiueos-governance/ProvenanceRecord)
+    (:foreign-key :nist-csf-aiueos-governance/entityId))
 
-  (relation :nist-csf-aiueos/artifactHasProvenance
-    (:from :nist-csf-aiueos/AiueosArtifact)
-    (:to :nist-csf-aiueos/ProvenanceRecord)
-    (:foreign-key :nist-csf-aiueos/entityId))
+  (relation :nist-csf-aiueos-governance/objectiveArtifact
+    (:from :nist-csf-aiueos-governance/ControlObjective)
+    (:to :nist-csf-aiueos-governance/AiueosArtifact)
+    (:foreign-key :nist-csf-aiueos-governance/entityId))
 
-  (relation :nist-csf-aiueos/typeDefinitionValidatesArtifact
-    (:from :nist-csf-aiueos/KotobaTypeDefinition)
-    (:to :nist-csf-aiueos/AiueosArtifact)
-    (:foreign-key :nist-csf-aiueos/entityId))
+  (relation :nist-csf-aiueos-governance/typeDefinitionMigration
+    (:from :nist-csf-aiueos-governance/KotobaTypeDefinition)
+    (:to :nist-csf-aiueos-governance/MigrationStep)
+    (:foreign-key :nist-csf-aiueos-governance/entityId))
 
-  (relation :nist-csf-aiueos/migrationStepReferencesType
-    (:from :nist-csf-aiueos/MigrationStep)
-    (:to :nist-csf-aiueos/KotobaTypeDefinition)
-    (:foreign-key :nist-csf-aiueos/entityId))
+  (relation :nist-csf-aiueos-governance/seedDatasetMigration
+    (:from :nist-csf-aiueos-governance/SeedDataset)
+    (:to :nist-csf-aiueos-governance/MigrationStep)
+    (:foreign-key :nist-csf-aiueos-governance/entityId))
 
-  (relation :nist-csf-aiueos/seedDatasetPopulatesType
-    (:from :nist-csf-aiueos/SeedDataset)
-    (:to :nist-csf-aiueos/KotobaTypeDefinition)
-    (:foreign-key :nist-csf-aiueos/entityId))
+  (relation :nist-csf-aiueos-governance/provenanceObjective
+    (:from :nist-csf-aiueos-governance/ProvenanceRecord)
+    (:to :nist-csf-aiueos-governance/ControlObjective)
+    (:foreign-key :nist-csf-aiueos-governance/entityId))
 
-  (action :nist-csf-aiueos/assess-control-objective
-    (:target :nist-csf-aiueos/ControlObjective)
+  (cross-relation :nist-csf-aiueos-governance/nistCsfAiueosGovernanceToRepositoryAnchor
+    (:from :nist-csf-aiueos-governance/AiueosArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :nist-csf-aiueos-governance/repositoryAnchorId))
+
+  (cross-relation :nist-csf-aiueos-governance/nistCsfAiueosGovernanceToCanonicalParent
+    (:from :nist-csf-aiueos-governance/AiueosArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :nist-csf-aiueos-governance/canonicalTargetId))
+
+  (action :nist-csf-aiueos-governance/publish-aiueos-artifact
+    (:target :nist-csf-aiueos-governance/AiueosArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update the implementation status and last assessment timestamp for a CSF control objective."))
+    (:meaning "Publishes a compiled AIUEOS artifact, setting isPublished to true and recording the publicationTimestamp. Requires a valid sourceHash and buildVersion."))
 
-  (action :nist-csf-aiueos/publish-aiueos-artifact
-    (:target :nist-csf-aiueos/AiueosArtifact)
+  (action :nist-csf-aiueos-governance/register-provenance-record
+    (:target :nist-csf-aiueos-governance/ProvenanceRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark an AIUEOS artifact as published and record the publication timestamp."))
+    (:meaning "Registers an immutable provenance record binding an artifact to its source repository, build commit, and egress posture. Computes the integrityDigest upon registration."))
 
-  (action :nist-csf-aiueos/register-provenance-record
-    (:target :nist-csf-aiueos/ProvenanceRecord)
+  (action :nist-csf-aiueos-governance/assess-control-objective
+    (:target :nist-csf-aiueos-governance/ControlObjective)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new provenance record linking an artifact to its transformation history."))
+    (:meaning "Executes an assessment against a NIST CSF control objective, updating riskRating, assessmentStatus, and lastAssessedAt. Transitions status from not-assessed to in-progress or compl"))
 
-  (action :nist-csf-aiueos/execute-migration-step
-    (:target :nist-csf-aiueos/MigrationStep)
+  (action :nist-csf-aiueos-governance/execute-migration-step
+    (:target :nist-csf-aiueos-governance/MigrationStep)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record the execution timestamp for a migration step and update its status."))
+    (:meaning "Executes a single migration step in the ontology migration pipeline. Validates executionMode, enforces stepOrder sequencing, and records executedAt upon completion."))
 
-  (action :nist-csf-aiueos/activate-seed-dataset
-    (:target :nist-csf-aiueos/SeedDataset)
+  (action :nist-csf-aiueos-governance/activate-seed-dataset
+    (:target :nist-csf-aiueos-governance/SeedDataset)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Toggle the active state of a seed dataset for use in ontology population."))
+    (:meaning "Activates a seed dataset into the ontology, setting isActivated to true and recording activatedAt. Triggers creation of associated migration steps."))
 
 )

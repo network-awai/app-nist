@@ -17,10 +17,22 @@ export namespace publishAiueosArtifact {
       nullable: false;
       type: 'string';
     };
-    artifactPath: {
-      displayName: 'ArtifactPath';
+    artifactId: {
+      displayName: 'ArtifactId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    buildVersion: {
+      displayName: 'BuildVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -56,14 +68,32 @@ export namespace publishAiueosArtifact {
     isPublished: {
       displayName: 'IsPublished';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    publicationTimestamp: {
+      displayName: 'PublicationTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceHash: {
+      displayName: 'SourceHash';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +110,16 @@ export namespace publishAiueosArtifact {
   };
 
   /**
-   * Mark an AIUEOS artifact as published and record the publication timestamp.
+   * Publishes a compiled AIUEOS artifact, setting isPublished to true and recording the publicationTimestamp. Requires a valid sourceHash and buildVersion.
    */
   export interface Params {
     readonly artifactFormat: ActionParam.PrimitiveType<'string'>;
 
-    readonly artifactPath: ActionParam.PrimitiveType<'string'>;
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+
+    readonly buildVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +131,15 @@ export namespace publishAiueosArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publicationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceHash?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace publishAiueosArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark an AIUEOS artifact as published and record the publication timestamp.
+     * Publishes a compiled AIUEOS artifact, setting isPublished to true and recording the publicationTimestamp. Requires a valid sourceHash and buildVersion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishAiueosArtifact.Params,
@@ -124,28 +164,33 @@ export namespace publishAiueosArtifact {
 }
 
 /**
- * Mark an AIUEOS artifact as published and record the publication timestamp.
+ * Publishes a compiled AIUEOS artifact, setting isPublished to true and recording the publicationTimestamp. Requires a valid sourceHash and buildVersion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactFormat
- * @param {ActionParam.PrimitiveType<"string">} artifactPath
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} [buildVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isPublished
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publicationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceHash]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishAiueosArtifact extends ActionDefinition<publishAiueosArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishAiueosArtifact';
-    description: 'Mark an AIUEOS artifact as published and record the publication timestamp.';
+    description: 'Publishes a compiled AIUEOS artifact, setting isPublished to true and recording the publicationTimestamp. Requires a valid sourceHash and buildVersion.';
     displayName: 'Publish AIUEOS Artifact';
     modifiedEntities: {
       AiueosArtifact: {

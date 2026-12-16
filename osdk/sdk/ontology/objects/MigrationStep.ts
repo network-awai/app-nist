@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KotobaTypeDefinition } from './KotobaTypeDefinition.js';
+import type { SeedDataset } from './SeedDataset.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,34 @@ import type {
 
 export namespace MigrationStep {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReversible'
-    | 'stepDescription'
+    | 'isExecuted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackEligible'
+    | 'stepId'
     | 'stepOrder'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedTypes: KotobaTypeDefinition.ObjectSet;
+    readonly seedDataset: $SingleLinkAccessor<SeedDataset>;
+    readonly typeDefinition: $SingleLinkAccessor<KotobaTypeDefinition>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +85,33 @@ export namespace MigrationStep {
     /**
      *   property status: active
      *
-     *   display name: 'IsReversible'
+     *   display name: 'IsExecuted'
      */
-    readonly isReversible: $PropType['boolean'] | undefined;
+    readonly isExecuted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StepDescription'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly stepDescription: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackEligible'
+     */
+    readonly rollbackEligible: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StepId'
+     */
+    readonly stepId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface MigrationStep extends $ObjectTypeDefinition {
     strictProps: MigrationStep.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationStep';
-    description: 'A single step in the data or schema migration pipeline defined in migration.edn.';
+    description: 'A single step in the ontology migration pipeline, tracking execution state, ordering, and rollback eligibility.';
     displayName: 'Migration Step';
     icon: {
       type: 'blueprint';
@@ -139,18 +169,25 @@ export interface MigrationStep extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedTypes: $ObjectMetadata.Link<KotobaTypeDefinition, true>;
+      seedDataset: $ObjectMetadata.Link<SeedDataset, false>;
+      typeDefinition: $ObjectMetadata.Link<KotobaTypeDefinition, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +227,33 @@ export interface MigrationStep extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReversible'
+       *   display name: 'IsExecuted'
        */
-      isReversible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isExecuted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StepDescription'
+       *   display name: 'OntologyVerificationState'
        */
-      stepDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackEligible'
+       */
+      rollbackEligible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StepId'
+       */
+      stepId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
